@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>What put January at the top? | Online Retail | Samuel Vanegas</title>
+  <link rel="stylesheet" href="./portfolio.css">
+  <link rel="stylesheet" href="./explorer.css">
+  <script src="./explorer.js" type="module"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-width header-inner">
+      <a class="brand" href="https://samuelsvanegas.blogspot.com/">Samuel Vanegas</a>
+      <nav aria-label="Main navigation">
+        <a href="https://samuelsvanegas.blogspot.com/#work">Work</a>
+        <a href="https://samuelsvanegas.blogspot.com/#about">About</a>
+        <a href="https://samuelsvanegas.blogspot.com/#notes">Notes</a>
+        <a href="https://samuelsvanegas.blogspot.com/#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <main class="site-width online-retail" id="main" tabindex="-1">
+    <header class="case-intro">
+      <p class="eyebrow">Case study · Online Retail · UCI</p>
+      <h1 id="finding">What put January at the top?</h1>
+      <p id="finding-detail" class="reading">January looked like the month to investigate. Its recorded cancellation value was 19.00% of positive invoice value, the highest share across the 12 full months in this analysis. I wanted to know how much of that result came from one entry.</p>
+      <div class="actions">
+        <a href="#monthly">Explore the monthly chart ↓</a>
+        <a href="./analysis.sql">Read the SQL ↗</a>
+        <a href="./model.html">See the model diagram ↗</a>
+      </div>
+      <div class="invoice-story" id="invoice-story">
+        <p class="reading">In the public UCI Online Retail data, one cancellation was worth £77,183.60. A positive invoice 16 minutes earlier had the same item, quantity and unit price, with the quantity in the opposite direction. When I look at January with both entries excluded, its share falls to 8.82% and it moves from first to third. The records give me a reason to compare the two invoices. They leave the connection and the reason for the cancellation open.</p>
+        <p class="reading">I’d ask about those invoices before using January’s ranking to judge how cancellations were handled. The chart lets you try the same comparison, then open the invoice lines and see what changed in both totals.</p>
+        <p class="reading source-credit">Data source: Daqing Chen, <a href="https://archive.ics.uci.edu/dataset/352/online%2Bretail">UCI Online Retail</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. I used AI to help build the analysis and the explorer.</p>
+      </div>
+    </header>
+    <p id="load-status" role="status">Loading the analysis…</p>
+    <noscript><p>The explorer needs JavaScript. See the linked SQL and model diagram for the calculation.</p></noscript>
+    <div id="investigation" hidden>
+      <section id="monthly" class="monthly-card" aria-labelledby="monthly-title">
+        <div class="section-head">
+          <div>
+            <h2 id="monthly-title">Cancellations by month</h2>
+            <p>Choose a month in either chart to see which items and charges drove the total.</p>
+          </div>
+          <label class="month-control">Month
+            <select id="month"></select>
+          </label>
+        </div>
+        <div class="series">
+          <h3>Cancellation value as a percentage of positive invoice value</h3>
+          <div id="ratio-chart"></div>
+        </div>
+        <div class="series">
+          <h3>Recorded cancellation value</h3>
+          <div id="value-chart"></div>
+        </div>
+        <p class="chart-range" id="chart-ranking"></p>
+        <p class="chart-range">December 2010 through November 2011. The workbook ends on December 9, 2011, so the final December is excluded.</p>
+      </section>
+      <section class="page-section drilldown" aria-labelledby="selection-title">
+        <h2 id="selection-title">Selected month</h2>
+        <p id="selection-stats" class="sr-only" role="status"></p>
+        <dl class="month-metrics">
+          <div><dt>Positive invoice value</dt><dd id="positive"></dd></div>
+          <div><dt>Cancellation value</dt><dd id="cancelled"></dd></div>
+          <div><dt>Cancellation value as a percentage of positive invoice value</dt><dd id="share"></dd></div>
+          <div><dt>Cancellation invoices</dt><dd id="invoice-count"></dd></div>
+        </dl>
+        <p id="concentration" class="reading concentration"></p>
+        <div id="jan-context" class="callout" hidden>
+          <h3>How much did the January pair affect the result?</h3>
+          <p id="pair-copy"></p>
+          <label class="scenario-control">
+            <input id="scenario" type="checkbox" aria-describedby="scenario-help"> Exclude both January entries
+          </label>
+          <p id="scenario-help" class="line-method">Compare January with and without the pair. The checkbox updates the monthly chart, ranking and invoice lines.</p>
+          <p><a href="#january-check">See the two workbook rows ↓</a></p>
+        </div>
+        <div class="detail-columns">
+          <section class="analysis-panel" aria-labelledby="ranking-title">
+            <h3 id="ranking-title">Items and charges</h3>
+            <p class="line-method">Ranked by cancellation value for each stock code.</p>
+            <p id="ranking-status" role="status"></p>
+            <label class="filter-control" for="product-filter">Find an item or charge by name or stock code</label>
+            <input id="product-filter" type="search" autocomplete="off">
+            <ol class="rank-list" id="product-ranking"></ol>
+            <div class="pager"><button type="button" id="products-back">Previous</button><span id="products-page"></span><button type="button" id="products-next">Next</button></div>
+          </section>
+          <section class="analysis-panel" id="invoice-lines" aria-labelledby="lines-title">
+            <p class="eyebrow">Workbook evidence</p>
+            <h3 id="lines-title" tabindex="-1">Invoice lines</h3>
+            <p id="line-summary" role="status"></p>
+            <div id="line-detail" hidden>
+              <p class="line-method">Line value = absolute quantity × unit price. Values below retain the workbook’s price precision.</p>
+              <div class="table-wrap" role="region" aria-label="Cancellation invoice lines" tabindex="0">
+                <table aria-label="Cancellation invoice lines behind the selected stock code">
+                  <thead><tr><th scope="col">Invoice / workbook row</th><th scope="col">Quantity × price</th><th scope="col">Value</th></tr></thead>
+                  <tbody id="line-rows"></tbody>
+                </table>
+              </div>
+              <div class="pager"><button type="button" id="lines-back">Previous</button><span id="lines-page"></span><button type="button" id="lines-next">Next</button></div>
+              <a id="month-data" href="./data/index.json">Open the underlying records →</a>
+            </div>
+          </section>
+        </div>
+      </section>
+      <section id="january-check" class="page-section january-check" aria-labelledby="january-title">
+        <h2 id="january-title">Check January’s two invoices</h2>
+        <p id="pair-detail" class="reading"></p>
+        <div class="table-wrap" role="region" aria-label="January invoice pair as recorded" tabindex="0">
+          <table aria-label="January invoice pair in the original workbook">
+            <thead><tr><th scope="col">Invoice / workbook row</th><th scope="col">Quantity × price</th><th scope="col">Signed value</th></tr></thead>
+            <tbody id="pair-rows"></tbody>
+          </table>
+        </div>
+        <div class="table-wrap" role="region" aria-label="January with and without the invoice pair" tabindex="0">
+          <table aria-label="Change in January’s values and rank">
+            <thead><tr><th scope="col">January 2011</th><th scope="col">As recorded</th><th scope="col">Pair excluded</th></tr></thead>
+            <tbody id="pair-comparison"></tbody>
+          </table>
+        </div>
+        <p class="reading">The workbook has no original-invoice reference or cancellation reason field.</p>
+        <button class="button" id="try-january" type="button">Try the January comparison ↑</button>
+      </section>
+    </div>
+    <section class="page-section method" aria-labelledby="method-title">
+      <h2 id="method-title">What the numbers mean</h2>
+      <dl>
+        <dt>Numerator</dt>
+        <dd>Magnitude of eligible cancellation lines, grouped by the date of the cancellation invoice.</dd>
+        <dt>Denominator</dt>
+        <dd>Value of eligible positive invoice lines in the same month.</dd>
+        <dt>Coverage</dt>
+        <dd>One UK-based online retailer, including its international orders. A cancellation can be recorded in a different month from the sale. The ratio compares recorded invoice values in a month and can’t tell you what share of that month’s orders were returned.</dd>
+        <dt>Adjustments and precision</dt>
+        <dd id="adjustment-method">The SQL and build notes list the treatment of adjustments, zero values and unit prices.</dd>
+      </dl>
+      <div class="actions">
+        <a href="./analysis.sql">Read the SQL ↗</a>
+        <a href="./model.html">Model diagram ↗</a>
+        <a href="./README.md">Build and verification notes ↗</a>
+      </div>
+      <p class="reading source-credit">The case groups and filters invoice lines and omits customer IDs. <a href="https://doi.org/10.24432/C5BW33">Dataset DOI</a> · <a href="https://archive.ics.uci.edu/static/public/352/online%2Bretail.zip">Download the original workbook from UCI</a>.</p>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="site-width footer-inner"><a href="https://samuelsvanegas.blogspot.com/#work">← All work</a><a href="https://github.com/solomon034/online-retail-cancellations">GitHub source</a></div></footer>
+</body>
+</html>

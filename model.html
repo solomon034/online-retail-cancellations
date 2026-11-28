@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Workbook to explorer | Samuel Vanegas</title>
+  <link rel="stylesheet" href="./portfolio.css">
+  <style>
+    .model { padding-block: clamp(2.1rem, 5vw, 4.25rem); max-width: 54rem; }
+    .model h1 { margin: .55rem 0 1rem; }
+    .model p { max-width: 62ch; }
+    .model ol { display: grid; gap: 1.45rem; list-style: none; padding: 0; margin-block: 1.8rem; }
+    .model li { position: relative; background: var(--surface); border: 1px solid var(--line); padding: 1rem 1.15rem; }
+    .model li:not(:last-child)::after { content: "↓"; position: absolute; bottom: -1.43rem; left: 1.2rem; color: var(--sand); }
+    .model h2 { font-size: 1.42rem; margin-bottom: .35rem; }
+    .model li p { color: var(--muted); }
+    .model code { color: var(--accent); overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-width header-inner">
+      <a class="brand" href="https://samuelsvanegas.blogspot.com/">Samuel Vanegas</a>
+      <nav aria-label="Analysis links">
+        <a href="./index.html">Explorer</a>
+        <a href="./analysis.sql">SQL</a>
+        <a href="./README.md">Reproduce the analysis</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="site-width model" tabindex="-1">
+    <p class="eyebrow">Data model</p>
+    <h1>From workbook to explorer</h1>
+    <p>Each level keeps enough detail to check the one above it. Start from a monthly figure and follow it back to a stock code, invoice line and Excel row.</p>
+    <ol aria-label="Model steps">
+      <li>
+        <h2>Original workbook</h2>
+        <p>Read 541,909 source rows. Keep Excel row numbers and discard customer IDs for this analysis.</p>
+      </li>
+      <li>
+        <h2>Classify invoice lines</h2>
+        <p><code>classified_lines</code> marks positive entries, cancellations and excluded records. Calculate values in integer units of 1/10,000 pound.</p>
+      </li>
+      <li>
+        <h2>Set the period and compare January</h2>
+        <p><code>scenario_lines</code> keeps the 12 complete months and builds a second January view without invoices 541431 and C541433.</p>
+      </li>
+      <li>
+        <h2>Summarize value and concentration</h2>
+        <p><code>monthly_summary</code> divides cancellation value by positive invoice value and tracks the share from the five largest cancellations.</p>
+      </li>
+      <li>
+        <h2>Rank stock codes and retain invoice lines</h2>
+        <p><code>cancellation_products</code> ranks codes by cancellation value. The explorer can show each contributing line's quantity, price and workbook row.</p>
+      </li>
+    </ol>
+    <div class="actions">
+      <a href="./analysis.sql">View the SQL →</a>
+      <a href="./README.md">Read the definitions →</a>
+      <a href="https://doi.org/10.24432/C5BW33">Source workbook ↗</a>
+    </div>
+  </main>
+</body>
+</html>
