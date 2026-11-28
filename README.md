@@ -4,6 +4,8 @@ January 2011 had the highest recorded cancellation value as a percentage of posi
 
 The SQL and the case study show how the two invoice lines affect both sides of the calculation. The analysis uses public UK retail data from Daqing Chen’s [UCI Online Retail dataset](https://archive.ics.uci.edu/dataset/352/online%2Bretail), under CC BY 4.0. I used AI to help build the analysis and explorer.
 
+[Open the interactive case study](https://samuelsvanegas.blogspot.com/2026/11/online-retail-cancellations.html)
+
 [View the SQL](./analysis.sql) · [Follow the model](./model.html)
 
 ## Source and scope
